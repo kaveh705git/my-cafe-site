@@ -7,20 +7,43 @@ export default function Home() {
   const [cards, setCards] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState<any>(null)
+  const [hasSub, setHasSub] = useState(false)
 
   useEffect(() => {
     async function getData() {
-      // ۱. بررسی اینکه آیا کاربر لاگین کرده است یا خیر
+      // ۱. گرفتن اطلاعات کاربر
       const { data: { session } } = await supabase.auth.getSession()
-      setUser(session?.user || null)
+      const currentUser = session?.user || null
+      setUser(currentUser)
 
-      // ۲. خواندن کارت‌ها (دیتابیس خودش بر اساس RLS فیلتر می‌کند)
-      console.log('USER ID:', session?.user?.id)
-const { data: checkSub } = await supabase.from('memberships').select('*')
-console.log('SUBSCRIPTION DATA:', checkSub)
-      const { data, error } = await supabase.from('cards').select('*')
-      if (data) setCards(data)
-      
+      let isSubscribed = false
+
+      // ۲. اگر کاربر لاگین کرده، بررسی اشتراک
+      if (currentUser) {
+        const { data: subData } = await supabase
+          .from('memberships')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .single()
+        
+        if (subData) {
+          // بررسی اینکه اشتراک منقضی نشده باشد
+          if (!subData.expires_at || new Date(subData.expires_at) > new Date()) {
+            isSubscribed = true
+          }
+        }
+      }
+      setHasSub(isSubscribed)
+
+      // ۳. خواندن کارت‌ها (RLS خودش فیلتر می‌کند، اما ما هم در کد محدودیت می‌گذاریم)
+      const { data: cardsData } = await supabase.from('cards').select('*')
+      if (cardsData) {
+        if (isSubscribed) {
+          setCards(cardsData) // کاربر اشتراکی: همه کارت‌ها
+        } else {
+          setCards(cardsData.filter((c: any) => c.required_tier === 'free')) // کاربر عادی: فقط رایگان‌ها
+        }
+      }
       setLoading(false)
     }
     getData()
@@ -32,10 +55,16 @@ console.log('SUBSCRIPTION DATA:', checkSub)
     <main style={{ padding: '50px', maxWidth: '800px', margin: '0 auto' }}>
       <h1 style={{ fontSize: '30px', fontWeight: 'bold', marginBottom: '20px' }}>سایت کافی‌نت من</h1>
       
-      {/* نمایش وضعیت کاربر */}
       {user ? (
-        <div style={{ marginBottom: '20px', padding: '10px', backgroundColor: '#e0f2fe', borderRadius: '5px' }}>
+        <div style={{ marginBottom: '20px', padding: '10px', backgroundColor: hasSub ? '#dcfce7' : '#fef3c7', borderRadius: '5px' }}>
           شما وارد شده‌اید: <strong>{user.email}</strong>
+          {hasSub ? ' (اشتراک ویژه فعال است)' : ' (اشتراک عادی)'}
+          <button 
+            onClick={() => { supabase.auth.signOut(); window.location.reload(); }} 
+            style={{ marginLeft: '20px', color: 'red', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
+          >
+            خروج
+          </button>
         </div>
       ) : (
         <div style={{ marginBottom: '20px' }}>
@@ -57,7 +86,6 @@ console.log('SUBSCRIPTION DATA:', checkSub)
           </div>
         ))}
       </div>
-      {cards.length === 0 && <p style={{ textAlign: 'center', marginTop: '20px' }}>هیچ کارتی در دیتابیس پیدا نشد.</p>}
     </main>
   )
 }
