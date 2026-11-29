@@ -15,6 +15,9 @@ export default function Home() {
       setUser(session?.user || null)
 
       // ۲. خواندن کارت‌ها (دیتابیس خودش بر اساس RLS فیلتر می‌کند)
+      console.log('USER ID:', session?.user?.id)
+const { data: checkSub } = await supabase.from('memberships').select('*')
+console.log('SUBSCRIPTION DATA:', checkSub)
       const { data, error } = await supabase.from('cards').select('*')
       if (data) setCards(data)
       
