@@ -57,7 +57,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col" dir="rtl">
-      {/* هدر سایت */}
+
+ {/* هدر سایت */}
       <header className="bg-slate-800 shadow-md sticky top-0 z-10 border-b border-slate-700">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
           
@@ -74,36 +75,38 @@ export default function Home() {
           </div>
           
           {user ? (
-            <div className="flex items-center gap-4">
-              <div className="flex flex-col items-end">
-                {/* ایمیل و تاریخ در یک خط */}
-                <div className="flex items-center gap-3 text-sm font-medium text-slate-200">
-                  <span>{user.email}</span>
-                  <span className="text-slate-400 text-xs bg-slate-700 px-2 py-1 rounded-md">
+            <div className="flex flex-col md:flex-row items-center gap-4">
+              {/* بخش اطلاعات کاربر */}
+              <div className="flex flex-col items-center md:items-end bg-slate-900/40 px-4 py-2 rounded-xl border border-slate-700">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-medium text-slate-200">{user.email}</span>
+                  <span className="text-xs text-slate-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-600">
                     {getPersianDate()}
                   </span>
                 </div>
-                
-                {/* بخش وضعیت و دکمه اشتراک */}
-                <div className="flex items-center gap-2 mt-2">
+                <div className="mt-1">
                   {hasSub ? (
-                    <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-full font-bold">اشتراک ویژه فعال</span>
+                    <span className="text-xs text-emerald-400 font-bold">اشتراک ویژه فعال</span>
                   ) : (
-                    <>
-                      <span className="text-xs bg-amber-900 text-amber-300 px-2 py-1 rounded-full font-bold">اشتراک عادی</span>
-                      <Link href="/upgrade" className="text-xs bg-amber-500 hover:bg-amber-400 text-slate-900 px-3 py-1 rounded-full font-bold transition-colors shadow-sm">
-                        تهیه اشتراک ویژه
-                      </Link>
-                    </>
+                    <span className="text-xs text-amber-400 font-bold">اشتراک عادی</span>
                   )}
                 </div>
               </div>
-              <button 
-                onClick={() => supabase.auth.signOut().then(() => window.location.reload())} 
-                className="text-sm text-red-400 hover:text-red-300 transition-colors bg-red-900/20 px-3 py-1.5 rounded-lg"
-              >
-                خروج
-              </button>
+
+              {/* دکمه‌ها */}
+              <div className="flex items-center gap-2">
+                {!hasSub && (
+                  <Link href="/upgrade" className="text-xs bg-amber-500 hover:bg-amber-400 text-slate-900 px-4 py-2 rounded-lg font-bold transition-colors shadow-sm">
+                    تهیه اشتراک ویژه
+                  </Link>
+                )}
+                <button 
+                  onClick={() => supabase.auth.signOut().then(() => window.location.reload())} 
+                  className="text-sm text-red-400 hover:text-white transition-colors bg-red-900/20 hover:bg-red-800/40 px-4 py-2 rounded-lg border border-red-900/50"
+                >
+                  خروج
+                </button>
+              </div>
             </div>
           ) : (
             <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">
