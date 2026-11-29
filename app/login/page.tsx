@@ -15,7 +15,7 @@ export default function LoginPage() {
     if (isLogin) {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) setMessage('خطا: ' + error.message)
-      else setMessage('ورود موفق!')
+      else window.location.href = '/'
     } else {
       const { error } = await supabase.auth.signUp({ email, password })
       if (error) setMessage('خطا: ' + error.message)
