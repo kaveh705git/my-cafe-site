@@ -152,10 +152,10 @@ export default function Home() {
           ))}
         </div>
       </main>
-
+      
       {/* فوتر سایت */}
-      <footer className="bg-slate-800 border-t border-slate-700 py-6 mt-12">
-        <div className="max-w-6xl mx-auto px-4 text-center text-slate-400 text-sm">
+      <footer className="bg-slate-800 border-t border-slate-700 py-3 mt-auto">
+        <div className="max-w-6xl mx-auto px-4 text-center text-slate-400 text-base">
           <p>حقوق وبسایت برای کاوه IT محفوظ است - سال 1405</p>
         </div>
       </footer>
