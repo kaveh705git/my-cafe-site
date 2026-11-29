@@ -10,26 +10,22 @@ export default function Home() {
   const [hasSub, setHasSub] = useState(false)
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  
+  // استیت برای دسته‌بندی
+  const [categories, setCategories] = useState<string[]>([])
+  const [activeCategory, setActiveCategory] = useState<string>('همه')
 
-  // تابع برای تبدیل تاریخ میلادی به شمسی
   const getPersianDate = () => {
     const date = new Date();
-    return new Intl.DateTimeFormat('fa-IR', { 
-      day: 'numeric', 
-      month: 'long', 
-      year: 'numeric' 
-    }).format(date);
+    return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
   };
 
-  // تابع برای محاسبه روزهای مانده تا پایان اشتراک
   const getRemainingDays = (expiryDate: string | null) => {
     if (!expiryDate) return 'نامحدود'
-    
     const today = new Date();
     const expiry = new Date(expiryDate);
     const diffTime = expiry.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
     if (diffDays < 0) return 'منقضی شده';
     if (diffDays === 0) return 'امروز آخرین روز';
     return `${diffDays} روز مانده`;
@@ -43,27 +39,31 @@ export default function Home() {
 
       let isSubscribed = false
       if (currentUser) {
-        const { data: sub } = await supabase
-          .from('memberships')
-          .select('*')
-          .eq('user_id', currentUser.id)
-          .maybeSingle()
-        
-        if (sub && (!sub.expires_at || new Date(sub.expires_at) > new Date())) {
-          isSubscribed = true
-        }
-        if (sub) setExpiresAt(sub.expires_at) // ذخیره تاریخ انقضا
+        const { data: sub } = await supabase.from('memberships').select('*').eq('user_id', currentUser.id).maybeSingle()
+        if (sub && (!sub.expires_at || new Date(sub.expires_at) > new Date())) isSubscribed = true
+        if (sub) setExpiresAt(sub.expires_at)
       }
       setHasSub(isSubscribed)
 
       const { data: allCards } = await supabase.from('cards').select('*').order('id')
       if (allCards) {
-        setCards(isSubscribed ? allCards : allCards.filter(c => c.required_tier === 'free'))
+        // فقط کارت‌هایی که کاربر اجازه دیدنشون رو داره
+        const allowedCards = isSubscribed ? allCards : allCards.filter(c => c.required_tier === 'free')
+        setCards(allowedCards)
+        
+        // استخراج دسته‌بندی‌های یکتا برای دکمه‌ها
+        const uniqueCategories = Array.from(new Set(allowedCards.map(c => c.category || 'عمومی')))
+        setCategories(uniqueCategories)
       }
       setLoading(false)
     }
     loadData()
   }, [])
+
+  // فیلتر کردن کارت‌ها بر اساس دسته انتخاب شده
+  const filteredCards = activeCategory === 'همه' 
+    ? cards 
+    : cards.filter(c => (c.category || 'عمومی') === activeCategory)
 
   if (loading) return (
     <div className="flex justify-center items-center h-screen bg-slate-900">
@@ -76,76 +76,64 @@ export default function Home() {
       {/* هدر سایت */}
       <header className="bg-slate-800 shadow-md sticky top-0 z-10 border-b border-slate-700">
         <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-          
-          {/* لوگو و نام سایت */}
           <div className="flex items-center gap-3">
-            <Image 
-              src="/logo.png" 
-              alt="لوگو" 
-              width={40} 
-              height={40} 
-              className="rounded-lg object-cover"
-            />
+            <Image src="/logo.png" alt="لوگو" width={40} height={40} className="rounded-lg object-cover" />
             <h1 className="text-2xl font-bold text-blue-400">کافی‌نت من</h1>
           </div>
           
           {user ? (
             <div className="flex items-center gap-3 bg-slate-900/40 px-4 py-2 rounded-xl border border-slate-700">
-              
-              {/* ۱. نوع اشتراک (راست‌ترین المان در صفحه RTL) */}
               {hasSub ? (
                 <span className="text-xs bg-emerald-900 text-emerald-300 px-3 py-1.5 rounded-md font-bold border border-emerald-800 flex items-center gap-2">
                   <span>اشتراک ویژه فعال</span>
-                  <span className="bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded text-[10px]">
-                    {getRemainingDays(expiresAt)}
-                  </span>
+                  <span className="bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded text-[10px]">{getRemainingDays(expiresAt)}</span>
                 </span>
               ) : (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs bg-amber-900 text-amber-300 px-2 py-1 rounded-md font-bold border border-amber-800">
-                    اشتراک عادی
-                  </span>
-                  <Link href="/upgrade" className="text-xs bg-amber-500 hover:bg-amber-400 text-slate-900 px-2 py-1 rounded-md font-bold transition-colors">
-                    ارتقا
-                  </Link>
+                  <span className="text-xs bg-amber-900 text-amber-300 px-2 py-1 rounded-md font-bold border border-amber-800">اشتراک عادی</span>
+                  <Link href="/upgrade" className="text-xs bg-amber-500 hover:bg-amber-400 text-slate-900 px-2 py-1 rounded-md font-bold transition-colors">ارتقا</Link>
                 </div>
               )}
-
-              {/* ۲. ایمیل */}
               <span className="text-sm font-medium text-slate-200">{user.email}</span>
-
-              {/* ۳. تاریخ */}
-              <span className="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-600">
-                {getPersianDate()}
-              </span>
-
-              {/* ۴. دکمه خروج (چپ‌ترین المان در صفحه RTL) */}
-              <button 
-                onClick={() => supabase.auth.signOut().then(() => window.location.reload())} 
-                className="text-sm text-red-400 hover:text-white transition-colors bg-red-900/20 hover:bg-red-800/40 px-3 py-1.5 rounded-lg border border-red-900/50"
-              >
-                خروج
-              </button>
-
+              <span className="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-600">{getPersianDate()}</span>
+              <button onClick={() => supabase.auth.signOut().then(() => window.location.reload())} className="text-sm text-red-400 hover:text-white transition-colors bg-red-900/20 hover:bg-red-800/40 px-3 py-1.5 rounded-lg border border-red-900/50">خروج</button>
             </div>
           ) : (
-            <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">
-              ورود / ثبت‌نام
-            </Link>
+            <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">ورود / ثبت‌نام</Link>
           )}
         </div>
       </header>
 
       {/* محتوای اصلی */}
       <main className="flex-grow max-w-7xl mx-auto px-4 py-10 w-full">
-        <div className="mb-8">
+        
+        <div className="mb-6">
           <h2 className="text-xl font-bold text-slate-100 mb-2">دسترسی سریع به سرویس‌ها</h2>
           <p className="text-slate-400 text-sm">لینک‌های مورد نیاز خود را انتخاب کنید.</p>
         </div>
 
+        {/* دکمه‌های دسته‌بندی */}
+        <div className="flex flex-wrap gap-2 mb-8">
+          <button 
+            onClick={() => setActiveCategory('همه')}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeCategory === 'همه' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+          >
+            همه
+          </button>
+          {categories.map(cat => (
+            <button 
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeCategory === cat ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
         {/* گرید کارت‌ها */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {cards.map(card => (
+          {filteredCards.map(card => (
             <div key={card.id} className="bg-slate-800 rounded-2xl shadow-lg hover:shadow-blue-900/30 transition-all duration-300 border border-slate-700 flex flex-col overflow-hidden">
               <div className="p-5 flex-1">
                 <div className="flex justify-between items-start mb-3">
@@ -161,12 +149,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="p-4 bg-slate-900/50 border-t border-slate-700">
-                <a 
-                  href={card.url} 
-                  target="_blank" 
-                  rel="noreferrer" 
-                  className="flex items-center justify-center gap-2 w-full bg-slate-800 border border-slate-600 hover:border-blue-400 hover:text-blue-400 text-slate-300 py-2 rounded-lg text-sm font-medium transition-colors"
-                >
+                <a href={card.url} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 w-full bg-slate-800 border border-slate-600 hover:border-blue-400 hover:text-blue-400 text-slate-300 py-2 rounded-lg text-sm font-medium transition-colors">
                   <span>ورود به سایت</span>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 </a>
