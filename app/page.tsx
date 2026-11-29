@@ -77,23 +77,7 @@ export default function Home() {
           {user ? (
             <div className="flex items-center gap-3 bg-slate-900/40 px-4 py-2 rounded-xl border border-slate-700">
               
-              {/* ۱. دکمه خروج (چپ‌ترین) */}
-              <button 
-                onClick={() => supabase.auth.signOut().then(() => window.location.reload())} 
-                className="text-sm text-red-400 hover:text-white transition-colors bg-red-900/20 hover:bg-red-800/40 px-3 py-1.5 rounded-lg border border-red-900/50"
-              >
-                خروج
-              </button>
-
-              {/* ۲. تاریخ */}
-              <span className="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-600">
-                {getPersianDate()}
-              </span>
-
-              {/* ۳. ایمیل */}
-              <span className="text-sm font-medium text-slate-200">{user.email}</span>
-
-              {/* ۴. نوع اشتراک (راست‌ترین) */}
+              {/* ۱. نوع اشتراک (راست‌ترین المان در صفحه RTL) */}
               {hasSub ? (
                 <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-md font-bold border border-emerald-800">
                   اشتراک ویژه فعال
@@ -107,6 +91,25 @@ export default function Home() {
                     ارتقا
                   </Link>
                 </div>
+              )}
+
+              {/* ۲. ایمیل */}
+              <span className="text-sm font-medium text-slate-200">{user.email}</span>
+
+              {/* ۳. تاریخ */}
+              <span className="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-600">
+                {getPersianDate()}
+              </span>
+
+              {/* ۴. دکمه خروج (چپ‌ترین المان در صفحه RTL) */}
+              <button 
+                onClick={() => supabase.auth.signOut().then(() => window.location.reload())} 
+                className="text-sm text-red-400 hover:text-white transition-colors bg-red-900/20 hover:bg-red-800/40 px-3 py-1.5 rounded-lg border border-red-900/50"
+              >
+                خروج
+              </button>
+
+            </div>
               )}
             </div>
           ) : (
