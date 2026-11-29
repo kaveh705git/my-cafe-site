@@ -48,7 +48,7 @@ export default function Home() {
     <div className="min-h-screen bg-slate-900 text-slate-100" dir="rtl">
       {/* هدر سایت */}
       <header className="bg-slate-800 shadow-md sticky top-0 z-10 border-b border-slate-700">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <h1 className="text-2xl font-bold text-blue-400 flex items-center gap-2">
             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
             کافی‌نت من
@@ -58,21 +58,30 @@ export default function Home() {
             <div className="flex items-center gap-4">
               <div className="flex flex-col items-end">
                 <span className="text-sm font-medium text-slate-200">{user.email}</span>
-                {hasSub ? (
-                  <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-full font-bold">اشتراک ویژه</span>
-                ) : (
-                  <span className="text-xs bg-amber-900 text-amber-300 px-2 py-1 rounded-full font-bold">اشتراک عادی</span>
-                )}
+                
+                {/* بخش وضعیت و دکمه اشتراک */}
+                <div className="flex items-center gap-2 mt-1">
+                  {hasSub ? (
+                    <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-full font-bold">اشتراک ویژه فعال</span>
+                  ) : (
+                    <>
+                      <span className="text-xs bg-amber-900 text-amber-300 px-2 py-1 rounded-full font-bold">اشتراک عادی</span>
+                      <Link href="/upgrade" className="text-xs bg-amber-500 hover:bg-amber-400 text-slate-900 px-3 py-1 rounded-full font-bold transition-colors shadow-sm">
+                        تهیه اشتراک ویژه
+                      </Link>
+                    </>
+                  )}
+                </div>
               </div>
               <button 
                 onClick={() => supabase.auth.signOut().then(() => window.location.reload())} 
-                className="text-sm text-red-400 hover:text-red-300 transition-colors"
+                className="text-sm text-red-400 hover:text-red-300 transition-colors bg-red-900/20 px-3 py-1.5 rounded-lg"
               >
                 خروج
               </button>
             </div>
           ) : (
-            <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">
+            <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">
               ورود / ثبت‌نام
             </Link>
           )}
