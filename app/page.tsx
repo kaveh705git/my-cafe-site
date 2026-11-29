@@ -57,8 +57,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col" dir="rtl">
-
-{/* هدر سایت */}
+      {/* هدر سایت */}
       <header className="bg-slate-800 shadow-md sticky top-0 z-10 border-b border-slate-700">
         <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
           
@@ -110,8 +109,6 @@ export default function Home() {
               </button>
 
             </div>
-              )}
-            </div>
           ) : (
             <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">
               ورود / ثبت‌نام
@@ -120,14 +117,14 @@ export default function Home() {
         </div>
       </header>
 
-      {/* محتوای اصلی - تغییر عرض به max-w-7xl */}
+      {/* محتوای اصلی */}
       <main className="flex-grow max-w-7xl mx-auto px-4 py-10 w-full">
         <div className="mb-8">
           <h2 className="text-xl font-bold text-slate-100 mb-2">دسترسی سریع به سرویس‌ها</h2>
           <p className="text-slate-400 text-sm">لینک‌های مورد نیاز خود را انتخاب کنید.</p>
         </div>
 
-        {/* گرید کارت‌ها - افزایش ستون‌ها در مانیتورهای بزرگ */}
+        {/* گرید کارت‌ها */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {cards.map(card => (
             <div key={card.id} className="bg-slate-800 rounded-2xl shadow-lg hover:shadow-blue-900/30 transition-all duration-300 border border-slate-700 flex flex-col overflow-hidden">
