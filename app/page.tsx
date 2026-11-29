@@ -57,10 +57,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col" dir="rtl">
-
- {/* هدر سایت */}
+      {/* هدر سایت */}
       <header className="bg-slate-800 shadow-md sticky top-0 z-10 border-b border-slate-700">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        {/* تغییر عرض هدر به max-w-7xl */}
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
           
           {/* لوگو و نام سایت */}
           <div className="flex items-center gap-3">
@@ -116,15 +116,15 @@ export default function Home() {
         </div>
       </header>
 
-      {/* محتوای اصلی */}
-      <main className="flex-grow max-w-6xl mx-auto px-4 py-10 w-full">
+      {/* محتوای اصلی - تغییر عرض به max-w-7xl */}
+      <main className="flex-grow max-w-7xl mx-auto px-4 py-10 w-full">
         <div className="mb-8">
           <h2 className="text-xl font-bold text-slate-100 mb-2">دسترسی سریع به سرویس‌ها</h2>
           <p className="text-slate-400 text-sm">لینک‌های مورد نیاز خود را انتخاب کنید.</p>
         </div>
 
-        {/* گرید کارت‌ها */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {/* گرید کارت‌ها - افزایش ستون‌ها در مانیتورهای بزرگ */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {cards.map(card => (
             <div key={card.id} className="bg-slate-800 rounded-2xl shadow-lg hover:shadow-blue-900/30 transition-all duration-300 border border-slate-700 flex flex-col overflow-hidden">
               <div className="p-5 flex-1">
@@ -155,10 +155,10 @@ export default function Home() {
           ))}
         </div>
       </main>
-      
+
       {/* فوتر سایت */}
       <footer className="bg-slate-800 border-t border-slate-700 py-3 mt-auto">
-        <div className="max-w-6xl mx-auto px-4 text-center text-slate-400 text-base">
+        <div className="max-w-7xl mx-auto px-4 text-center text-slate-400 text-base">
           <p>حقوق وبسایت برای کاوه IT محفوظ است - سال 1405</p>
         </div>
       </footer>
