@@ -11,23 +11,21 @@ export default function Home() {
 
   useEffect(() => {
     async function getData() {
-      // ۱. گرفتن اطلاعات کاربر
       const { data: { session } } = await supabase.auth.getSession()
       const currentUser = session?.user || null
       setUser(currentUser)
 
       let isSubscribed = false
 
-      // ۲. اگر کاربر لاگین کرده، بررسی اشتراک
       if (currentUser) {
+        // بررسی اشتراک با maybeSingle (بدون ارور 406)
         const { data: subData } = await supabase
           .from('memberships')
           .select('*')
           .eq('user_id', currentUser.id)
-          const { data: subData } = await supabase.from('memberships').select('*').eq('user_id', currentUser.id).maybeSingle()
+          .maybeSingle()
         
         if (subData) {
-          // بررسی اینکه اشتراک منقضی نشده باشد
           if (!subData.expires_at || new Date(subData.expires_at) > new Date()) {
             isSubscribed = true
           }
@@ -35,13 +33,12 @@ export default function Home() {
       }
       setHasSub(isSubscribed)
 
-      // ۳. خواندن کارت‌ها (RLS خودش فیلتر می‌کند، اما ما هم در کد محدودیت می‌گذاریم)
       const { data: cardsData } = await supabase.from('cards').select('*')
       if (cardsData) {
         if (isSubscribed) {
-          setCards(cardsData) // کاربر اشتراکی: همه کارت‌ها
+          setCards(cardsData)
         } else {
-          setCards(cardsData.filter((c: any) => c.required_tier === 'free')) // کاربر عادی: فقط رایگان‌ها
+          setCards(cardsData.filter((c: any) => c.required_tier === 'free'))
         }
       }
       setLoading(false)
