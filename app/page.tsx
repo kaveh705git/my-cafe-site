@@ -8,6 +8,7 @@ export default function Home() {
   const [cards, setCards] = useState<any[]>([])
   const [user, setUser] = useState<any>(null)
   const [hasSub, setHasSub] = useState(false)
+  const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   // تابع برای تبدیل تاریخ میلادی به شمسی
@@ -18,6 +19,20 @@ export default function Home() {
       month: 'long', 
       year: 'numeric' 
     }).format(date);
+  };
+
+  // تابع برای محاسبه روزهای مانده تا پایان اشتراک
+  const getRemainingDays = (expiryDate: string | null) => {
+    if (!expiryDate) return 'نامحدود'
+    
+    const today = new Date();
+    const expiry = new Date(expiryDate);
+    const diffTime = expiry.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays < 0) return 'منقضی شده';
+    if (diffDays === 0) return 'امروز آخرین روز';
+    return `${diffDays} روز مانده`;
   };
 
   useEffect(() => {
@@ -37,6 +52,7 @@ export default function Home() {
         if (sub && (!sub.expires_at || new Date(sub.expires_at) > new Date())) {
           isSubscribed = true
         }
+        if (sub) setExpiresAt(sub.expires_at) // ذخیره تاریخ انقضا
       }
       setHasSub(isSubscribed)
 
@@ -78,9 +94,14 @@ export default function Home() {
               
               {/* ۱. نوع اشتراک (راست‌ترین المان در صفحه RTL) */}
               {hasSub ? (
-                <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-md font-bold border border-emerald-800">
-                  اشتراک ویژه فعال
-                </span>
+                <div className="flex flex-col items-end">
+                  <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-md font-bold border border-emerald-800">
+                    اشتراک ویژه فعال
+                  </span>
+                  <span className="text-[10px] text-emerald-400 mt-1 font-medium">
+                    {getRemainingDays(expiresAt)}
+                  </span>
+                </div>
               ) : (
                 <div className="flex items-center gap-2">
                   <span className="text-xs bg-amber-900 text-amber-300 px-2 py-1 rounded-md font-bold border border-amber-800">
