@@ -24,7 +24,7 @@ export default function Home() {
           .from('memberships')
           .select('*')
           .eq('user_id', currentUser.id)
-          .single()
+          const { data: subData } = await supabase.from('memberships').select('*').eq('user_id', currentUser.id).maybeSingle()
         
         if (subData) {
           // بررسی اینکه اشتراک منقضی نشده باشد
