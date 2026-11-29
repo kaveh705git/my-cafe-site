@@ -160,7 +160,7 @@ export default function Home() {
       {/* فوتر سایت */}
       <footer className="bg-slate-800 border-t border-slate-700 py-3 mt-auto">
         <div className="max-w-7xl mx-auto px-4 text-center text-slate-400 text-base">
-          <p>حقوق وبسایت برای کاوه IT محفوظ است - سال 1405</p>
+          <p>حقوق وبسایت برای کاوه IT محفوظ است - سال 1405 - پشتیبانی ( 09182716632 )</p>
         </div>
       </footer>
     </div>
