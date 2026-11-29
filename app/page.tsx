@@ -94,14 +94,12 @@ export default function Home() {
               
               {/* ۱. نوع اشتراک (راست‌ترین المان در صفحه RTL) */}
               {hasSub ? (
-                <div className="flex flex-col items-end">
-                  <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-md font-bold border border-emerald-800">
-                    اشتراک ویژه فعال
-                  </span>
-                  <span className="text-[10px] text-emerald-400 mt-1 font-medium">
+                <span className="text-xs bg-emerald-900 text-emerald-300 px-3 py-1.5 rounded-md font-bold border border-emerald-800 flex items-center gap-2">
+                  <span>اشتراک ویژه فعال</span>
+                  <span className="bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded text-[10px]">
                     {getRemainingDays(expiresAt)}
                   </span>
-                </div>
+                </span>
               ) : (
                 <div className="flex items-center gap-2">
                   <span className="text-xs bg-amber-900 text-amber-300 px-2 py-1 rounded-md font-bold border border-amber-800">
