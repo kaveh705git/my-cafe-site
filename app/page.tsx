@@ -2,12 +2,23 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export default function Home() {
   const [cards, setCards] = useState<any[]>([])
   const [user, setUser] = useState<any>(null)
   const [hasSub, setHasSub] = useState(false)
   const [loading, setLoading] = useState(true)
+
+  // تابع برای تبدیل تاریخ میلادی به شمسی
+  const getPersianDate = () => {
+    const date = new Date();
+    return new Intl.DateTimeFormat('fa-IR', { 
+      day: 'numeric', 
+      month: 'long', 
+      year: 'numeric' 
+    }).format(date);
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -45,22 +56,36 @@ export default function Home() {
   )
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100" dir="rtl">
+    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col" dir="rtl">
       {/* هدر سایت */}
       <header className="bg-slate-800 shadow-md sticky top-0 z-10 border-b border-slate-700">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <h1 className="text-2xl font-bold text-blue-400 flex items-center gap-2">
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            کافی‌نت من
-          </h1>
+          
+          {/* لوگو و نام سایت */}
+          <div className="flex items-center gap-3">
+            <Image 
+              src="/logo.png" 
+              alt="لوگو" 
+              width={40} 
+              height={40} 
+              className="rounded-lg object-cover"
+            />
+            <h1 className="text-2xl font-bold text-blue-400">کافی‌نت من</h1>
+          </div>
           
           {user ? (
             <div className="flex items-center gap-4">
               <div className="flex flex-col items-end">
-                <span className="text-sm font-medium text-slate-200">{user.email}</span>
+                {/* ایمیل و تاریخ در یک خط */}
+                <div className="flex items-center gap-3 text-sm font-medium text-slate-200">
+                  <span>{user.email}</span>
+                  <span className="text-slate-400 text-xs bg-slate-700 px-2 py-1 rounded-md">
+                    {getPersianDate()}
+                  </span>
+                </div>
                 
                 {/* بخش وضعیت و دکمه اشتراک */}
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2 mt-2">
                   {hasSub ? (
                     <span className="text-xs bg-emerald-900 text-emerald-300 px-2 py-1 rounded-full font-bold">اشتراک ویژه فعال</span>
                   ) : (
@@ -89,7 +114,7 @@ export default function Home() {
       </header>
 
       {/* محتوای اصلی */}
-      <main className="max-w-6xl mx-auto px-4 py-10">
+      <main className="flex-grow max-w-6xl mx-auto px-4 py-10 w-full">
         <div className="mb-8">
           <h2 className="text-xl font-bold text-slate-100 mb-2">دسترسی سریع به سرویس‌ها</h2>
           <p className="text-slate-400 text-sm">لینک‌های مورد نیاز خود را انتخاب کنید.</p>
@@ -127,6 +152,13 @@ export default function Home() {
           ))}
         </div>
       </main>
+
+      {/* فوتر سایت */}
+      <footer className="bg-slate-800 border-t border-slate-700 py-6 mt-12">
+        <div className="max-w-6xl mx-auto px-4 text-center text-slate-400 text-sm">
+          <p>حقوق وبسایت برای کاوه IT محفوظ است - سال 1405</p>
+        </div>
+      </footer>
     </div>
   )
 }
