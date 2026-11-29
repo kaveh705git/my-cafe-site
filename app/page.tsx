@@ -14,18 +14,24 @@ export default function Home() {
       const { data: { session } } = await supabase.auth.getSession()
       const currentUser = session?.user || null
       setUser(currentUser)
+      
+      console.log("--- شروع تست ---");
+      console.log("کاربر:", currentUser?.id);
 
       let isSubscribed = false
 
       if (currentUser) {
-        // بررسی اشتراک با maybeSingle (بدون ارور 406)
-        const { data: subData } = await supabase
+        const { data: subData, error: subError } = await supabase
           .from('memberships')
           .select('*')
           .eq('user_id', currentUser.id)
           .maybeSingle()
         
+        console.log("اطلاعات اشتراک:", subData);
+        console.log("خطای اشتراک:", subError);
+        
         if (subData) {
+          console.log("تاریخ انقضا:", subData.expires_at);
           if (!subData.expires_at || new Date(subData.expires_at) > new Date()) {
             isSubscribed = true
           }
@@ -33,15 +39,22 @@ export default function Home() {
       }
       setHasSub(isSubscribed)
 
-      const { data: cardsData } = await supabase.from('cards').select('*')
+      const { data: cardsData, error: cardsError } = await supabase.from('cards').select('*')
+      console.log("تعداد کل کارت‌ها:", cardsData?.length);
+      console.log("خطای کارت‌ها:", cardsError);
+      
       if (cardsData) {
+        console.log("مقدار isSubscribed:", isSubscribed);
         if (isSubscribed) {
           setCards(cardsData)
         } else {
-          setCards(cardsData.filter((c: any) => c.required_tier === 'free'))
+          const freeCards = cardsData.filter((c: any) => c.required_tier === 'free')
+          console.log("تعداد کارت‌های رایگان:", freeCards.length);
+          setCards(freeCards)
         }
       }
       setLoading(false)
+      console.log("--- پایان تست ---");
     }
     getData()
   }, [])
