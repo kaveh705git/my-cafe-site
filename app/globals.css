@@ -3,5 +3,6 @@
 @tailwind utilities;
 
 body {
-  background-color: #f3f4f6; 
+  background-color: #0f172a; /* رنگ آبی تیره (Slate-900) */
+  color: #f1f5f9;
 }
