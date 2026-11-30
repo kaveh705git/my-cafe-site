@@ -187,10 +187,6 @@ export default function Home() {
 
       {/* محتوای اصلی */}
       <main className="flex-grow max-w-7xl mx-auto px-4 py-10 w-full">
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-slate-100 mb-2">دسترسی سریع به سرویس‌ها</h2>
-          <p className="text-slate-400 text-sm">لینک‌های مورد نیاز خود را انتخاب کنید.</p>
-        </div>
 
         {/* دکمه‌های دسته‌بندی */}
         <div className="flex flex-wrap gap-2 mb-8">
