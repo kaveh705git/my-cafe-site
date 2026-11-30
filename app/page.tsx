@@ -85,6 +85,14 @@ export default function Home() {
             <>
               {/* منوی دسکتاپ */}
               <div className="hidden md:flex items-center gap-3 bg-slate-900/40 px-4 py-2 rounded-xl border border-slate-700">
+                
+                {/* متن هوشمند راهنما (فقط اگر اشتراک ویژه نداشته باشد) */}
+                {!hasSub && (
+                  <span className="text-sm text-amber-400 font-medium ml-2 border-l border-slate-600 pl-3">
+                    جهت بهره‌مندی از تمام امکانات اشتراک ویژه تهیه نمایید
+                  </span>
+                )}
+
                 {hasSub ? (
                   <span className="text-xs bg-emerald-900 text-emerald-300 px-3 py-1.5 rounded-md font-bold border border-emerald-800 flex items-center gap-2">
                     <span>اشتراک ویژه فعال</span>
@@ -116,7 +124,13 @@ export default function Home() {
               </button>
             </>
           ) : (
-            <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">ورود / ثبت‌نام</Link>
+            <div className="flex items-center gap-4">
+              {/* متن هوشمند راهنما (برای کاربران مهمان) */}
+              <span className="hidden md:block text-sm text-amber-400 font-medium">
+                جهت بهره‌مندی از تمام امکانات سایت ثبت‌نام کنید
+              </span>
+              <Link href="/login" className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-blue-900/50">ورود / ثبت‌نام</Link>
+            </div>
           )}
         </div>
 
@@ -124,6 +138,14 @@ export default function Home() {
         {user && isMobileMenuOpen && (
           <div className="md:hidden absolute top-full left-0 w-full bg-slate-800 border-b border-slate-700 shadow-xl">
             <div className="flex flex-col gap-3 p-4">
+              
+              {/* متن هوشمند در موبایل */}
+              {!hasSub && (
+                <div className="bg-amber-900/30 text-amber-400 text-xs p-2 rounded-lg text-center border border-amber-800/50 mb-2">
+                  جهت بهره‌مندی از تمام امکانات اشتراک ویژه تهیه نمایید
+                </div>
+              )}
+
               {/* وضعیت اشتراک */}
               <div className="flex justify-between items-center border-b border-slate-700 pb-2">
                 <span className="text-sm text-slate-400">وضعیت اشتراک:</span>
