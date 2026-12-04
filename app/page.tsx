@@ -188,11 +188,22 @@ export default function Home() {
       {/* محتوای اصلی */}
       <main className="flex-grow max-w-7xl mx-auto px-4 py-10 w-full">
 
-        {/* دکمه‌های دسته‌بندی */}
+              {/* دکمه‌های دسته‌بندی */}
         <div className="flex flex-wrap gap-2 mb-8">
-          <button onClick={() => setActiveCategory('همه')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeCategory === 'همه' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>همه</button>
+          <button 
+            onClick={() => setActiveCategory('همه')} 
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeCategory === 'همه' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+          >
+            همه
+          </button>
           {categories.map(cat => (
-            <button key={cat} onClick={() => setActiveCategory(cat)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeCategory === cat ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>{cat}</button>
+            <button 
+              key={cat} 
+              onClick={() => setActiveCategory(cat)} 
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeCategory === cat ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+            >
+              {cat}
+            </button>
           ))}
         </div>
 
